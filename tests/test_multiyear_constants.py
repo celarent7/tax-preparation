@@ -15,6 +15,7 @@ identity would not hold to the dollar.
 
 import os
 import sys
+from datetime import date, timedelta
 
 import pytest
 
@@ -282,7 +283,6 @@ def test_verified_2026_figures_are_readable():
     assert get_constant(data, "ctc", "per_child") == 2200
     assert get_constant(data, "amt", "exemption_mfj") == 140200
     assert get_constant(data, "se_tax", "ss_wage_base") == 184500
-    assert get_constant(data, "mileage_rate") == 0.725
     assert get_constant(data, "retirement_limits", "401k", "limit") == 24500
 
 
@@ -357,15 +357,161 @@ def test_ira_limits_by_year(year, limit, catchup):
     assert r["catchup_50_plus"] == catchup
 
 
-@pytest.mark.parametrize("year,rate", [("2023", 0.655), ("2026", 0.725)])
-def test_mileage_rate_by_year(year, rate):
-    """Notice 2023-03 (2023) and Notice 2026-10 (2026) business mileage rates.
+# (from, to, business, medical_moving, charity), dollars per mile
+MILEAGE_PERIODS = {
+    "2023": [("2023-01-01", "2023-12-31", 0.655, 0.22, 0.14)],
+    "2024": [("2024-01-01", "2024-12-31", 0.67, 0.21, 0.14)],
+    "2025": [("2025-01-01", "2025-12-31", 0.70, 0.21, 0.14)],
+    "2026": [("2026-01-01", "2026-06-30", 0.725, 0.205, 0.14),
+             ("2026-07-01", "2026-12-31", 0.76, 0.235, 0.14)],
+    "2027": [("2027-01-01", "2027-12-31", 0.765, 0.225, 0.14)],
+}
 
-    The 2026 figure is a flat rate for the whole year — a secondary-source
-    summary claimed a mid-year revision to 76 cents effective 2026-07-01, but
-    the primary notice text contains no such change, so it was not used.
+
+@pytest.mark.parametrize("year", SUPPORTED_YEARS)
+def test_mileage_rates_by_period(year):
+    """IRS standard mileage rates page; Notice 2027-2 for 2027.
+
+    2026 has two periods: Announcement 2026-11 raised the rates from July 1.
+    An earlier version of this test pinned a flat 72.5 cents for 2026, because
+    the change is not in the original Notice 2026-10.
     """
-    assert load_tax_constants(year)["mileage_rate"] == rate
+    stored = [
+        (p["from"], p["to"], p["business"], p["medical_moving"], p["charity"])
+        for p in load_tax_constants(year)["mileage_rates"]
+    ]
+    assert stored == MILEAGE_PERIODS[year]
+
+
+@pytest.mark.parametrize("year", SUPPORTED_YEARS)
+def test_mileage_periods_cover_the_whole_year(year):
+    """No gap and no overlap: every date of the year has exactly one rate."""
+    periods = load_tax_constants(year)["mileage_rates"]
+    expected_start = date(int(year), 1, 1)
+    for period in periods:
+        assert date.fromisoformat(period["from"]) == expected_start
+        end = date.fromisoformat(period["to"])
+        assert end >= expected_start
+        expected_start = end + timedelta(days=1)
+    assert expected_start == date(int(year) + 1, 1, 1)
+
+
+@pytest.mark.parametrize("year", SUPPORTED_YEARS)
+def test_flat_mileage_rate_is_gone(year):
+    """One number cannot describe 2026, so the old key must not come back."""
+    assert "mileage_rate" not in load_tax_constants(year)
+
+
+# ---------------------------------------------------------------------------
+# IRA phase-outs: every year and status
+# ---------------------------------------------------------------------------
+
+# year: (deduction single/HoH, deduction MFJ/QSS, spouse covered, Roth single/HoH)
+# The Roth MFJ range equals the spouse-covered deduction range by statute.
+IRA_PHASEOUTS = {
+    "2023": ((73000, 83000), (116000, 136000), (218000, 228000), (138000, 153000)),
+    "2024": ((77000, 87000), (123000, 143000), (230000, 240000), (146000, 161000)),
+    "2025": ((79000, 89000), (126000, 146000), (236000, 246000), (150000, 165000)),
+    "2026": ((81000, 91000), (129000, 149000), (242000, 252000), (153000, 168000)),
+    "2027": ((83000, 93000), (133000, 153000), (250000, 260000), (158000, 173000)),
+}
+
+
+@pytest.mark.parametrize("year", SUPPORTED_YEARS)
+def test_ira_phaseouts_by_year_and_status(year):
+    """Notices 2022-55, 2023-75, 2024-80, 2025-67 and 2026-66.
+
+    The 2027 single deduction range once held the Roth range (158,000-173,000).
+    """
+    single, joint, spouse_covered, roth_single = IRA_PHASEOUTS[year]
+    ira = load_tax_constants(year)["ira"]
+
+    def ranges(block):
+        return {k: (v["start"], v["end"]) for k, v in block.items()}
+
+    assert ranges(ira["deduction_magi_phaseout_active"]) == {
+        "single": single,
+        "head_of_household": single,
+        "married_jointly": joint,
+        "qualifying_surviving_spouse": joint,
+        "married_separately": (0, 10000),
+        "spouse_covered_mfj": spouse_covered,
+    }
+    assert ranges(ira["roth_magi_phaseout"]) == {
+        "single": roth_single,
+        "head_of_household": roth_single,
+        "married_jointly": spouse_covered,
+        "qualifying_surviving_spouse": spouse_covered,
+        "married_separately": (0, 10000),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Plan limits and other indexed amounts, 2026 and 2027
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("year,plan_401k,simple,split_interest_qcd", [
+    ("2026", (150000, 290000, 360000, 160000, 235000),
+     (17000, 18100, 4000, 3850, 5250), 55000),
+    ("2027", (155000, 300000, 375000, 170000, 245000),
+     (17500, 19100, 4000, 3850, 5250), 57000),
+])
+def test_other_plan_limits(year, plan_401k, simple, split_interest_qcd):
+    """Notice 2025-67 (2026) and Notice 2026-66 (2027)."""
+    data = load_tax_constants(year)
+    k = data["retirement_limits"]["401k"]
+    s = data["retirement_limits"]["simple"]
+    assert (
+        k["roth_catchup_wage_threshold"], k["defined_benefit_415b"],
+        k["compensation_limit_401a17"], k["highly_compensated_threshold"],
+        k["key_employee_threshold"],
+    ) == plan_401k
+    assert (
+        s["limit"], s["limit_applicable_plans"], s["catchup_50_plus"],
+        s["catchup_50_plus_applicable_plans"], s["super_catchup_60_63"],
+    ) == simple
+    assert data["qcd_split_interest_limit"] == split_interest_qcd
+
+
+OTHER_INDEXED = {
+    "2026": {
+        "fringe_benefits": {
+            "health_fsa_limit": 3400, "health_fsa_carryover": 680,
+            "transit_monthly": 340, "parking_monthly": 340,
+        },
+        "foreign_earned_income_exclusion": 132900,
+        "gift_annual_exclusion": 19000,
+        "gift_annual_exclusion_noncitizen_spouse": 194000,
+        "estate_basic_exclusion": 15000000,
+        "adoption_credit": {
+            "max_credit": 17670, "refundable_max": 5120,
+            "phaseout_start": 265080, "phaseout_end": 305080,
+        },
+        "kiddie_tax_base_amount": 1350,
+    },
+    "2027": {
+        "fringe_benefits": {
+            "health_fsa_limit": 3500, "health_fsa_carryover": 700,
+            "transit_monthly": 350, "parking_monthly": 350,
+        },
+        "foreign_earned_income_exclusion": 137300,
+        "gift_annual_exclusion": 20000,
+        "gift_annual_exclusion_noncitizen_spouse": 201000,
+        "estate_basic_exclusion": 15480000,
+        "adoption_credit": {
+            "max_credit": 18250, "refundable_max": 5280,
+            "phaseout_start": 273680, "phaseout_end": 313680,
+        },
+        "kiddie_tax_base_amount": 1400,
+    },
+}
+
+
+@pytest.mark.parametrize("year", sorted(OTHER_INDEXED))
+def test_other_indexed_amounts(year):
+    """Rev. Proc. 2025-32 (2026) and Rev. Proc. 2026-35 (2027)."""
+    data = load_tax_constants(year)
+    assert {k: data.get(k) for k in OTHER_INDEXED[year]} == OTHER_INDEXED[year]
 
 
 def test_2026_educator_expense_limit():

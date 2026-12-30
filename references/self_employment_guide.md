@@ -178,8 +178,19 @@ home, $30,000 of actual home expenses, $80,000 SE profit.
 
 ## Vehicle Deduction
 
-### Standard Mileage Method (2024)
-- **Business**: 67 cents per mile
+### Standard Mileage Method
+- **Business**, by date of the trip:
+
+| Period | Cents per mile |
+|--------|----------------|
+| 2023 | 65.5 |
+| 2024 | 67 |
+| 2025 | 70 |
+| January 1 - June 30, 2026 | 72.5 |
+| July 1 - December 31, 2026 | 76 |
+| 2027 | 76.5 |
+
+- The 2026 rate changed on July 1, so total the miles for each half of the year separately
 - Keep mileage log with: date, destination, business purpose, miles
 - Add: Parking and tolls (business-related)
 - Cannot use if: Used depreciation other than straight-line, claimed Section 179, fleet of 5+ vehicles

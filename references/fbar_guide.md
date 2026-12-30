@@ -48,7 +48,8 @@ in the constants.
   annually and the table is cumulative: a TY2025 FBAR assessed in 2027 takes the
   2027 column, not the 2025 one. `fbar_penalty_maximum()` selects the latest
   column effective on or before the assessment date and reports which one it
-  used.
+  used. There is no 2026 column: OMB Memorandum M-26-11 cancelled the 2026
+  adjustment, so the January 17, 2025 maximums stay in force.
 - **"~$100,000" is the statutory base, not the willful maximum.** The operative
   figure is the adjusted one.
 

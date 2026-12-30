@@ -17,7 +17,7 @@ Run through each category for every return to ensure no savings are missed.
 - [ ] Jury duty pay remitted to employer
 
 ### Itemized Deductions Deep Dive
-- [ ] **Medical**: Premiums paid with after-tax dollars, mileage to medical appointments (21 cents/mile), long-term care insurance, Medicare premiums, prescription costs, glasses/contacts, dental, hearing aids, home modifications for medical reasons
+- [ ] **Medical**: Premiums paid with after-tax dollars, mileage to medical appointments (22 cents/mile for 2023; 21 for 2024 and 2025; 20.5 for January-June 2026, 23.5 for July-December 2026; 22.5 for 2027), long-term care insurance, Medicare premiums, prescription costs, glasses/contacts, dental, hearing aids, home modifications for medical reasons
 - [ ] **Taxes**: Real estate taxes on multiple properties, personal property tax (vehicles), foreign taxes paid (if not taking credit)
 - [ ] **Interest**: Mortgage points (year paid or amortized), investment interest expense
 - [ ] **Charitable**: Cash donations without receipts (under $250), non-cash donations (clothing, household items, vehicles), mileage for volunteer work (14 cents/mile), out-of-pocket expenses while volunteering, conservation easements

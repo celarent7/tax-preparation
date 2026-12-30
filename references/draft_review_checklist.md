@@ -121,7 +121,7 @@ Comprehensive validation rules for reviewing a draft tax return before filing. U
 | Gross receipts | Must match sum of all 1099-NEC + 1099-K + unreported income |
 | Expense categories | Each must have substantiation |
 | Home office | Simplified ($5/sq ft × up to 300) or actual expenses — not both |
-| Vehicle | Standard mileage (67¢/mile 2024) or actual — not both |
+| Vehicle | Standard mileage (65.5¢/mile 2023; 67¢ 2024; 70¢ 2025; 72.5¢ January-June 2026, 76¢ July-December 2026; 76.5¢ 2027) or actual — not both. For 2026, check that miles are split at July 1 |
 | Net profit/loss | Gross income minus total expenses |
 | Reasonable test | Expense-to-income ratio > 80% may trigger audit flags |
 

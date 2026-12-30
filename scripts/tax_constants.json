@@ -85,20 +85,10 @@
       "note": "0.9% on wages/SE income over $250,000 joint, $125,000 MFS, $200,000 in any other case (incl. HoH and QSS). Statutory, not inflation-indexed."
     },
     "TODO_VERIFY": {
-      "2026.se_tax.ss_wage_base": "Social Security wage base is announced by SSA, not in the Rev. Proc. Needs the SSA 2026 fact sheet.",
-      "2026.retirement_limits": "401(k)/IRA/HSA limits come from an IRS Notice (401k/IRA) and Rev. Proc. (HSA), neither fetched. All null.",
-      "2026.credits.savers_credit": "Saver's Credit AGI bands for 2026 not verified.",
-      "2026.mileage_rate": "Standard mileage rate is announced in a separate IRS Notice.",
-      "2026.educator_expense_limit": "Not verified for 2026.",
-      "retirement_limits.401k.super_catchup_60_63": "SECURE 2.0 ages 60-63 super catch-up ($11,250 for 2025 per the blueprint) not verified against IRS Notice 2024-80.",
-      "retirement_limits.401k.total_415c": "Section 415(c) annual additions limit not verified for 2025/2026.",
-      "2023.retirement_limits": "2023 401(k)/IRA limits come from IRS Notice 2022-55 and HSA limits from Rev. Proc. 2022-24; neither was fetched. All null.",
-      "2023.credits.savers_credit": "Saver's Credit AGI bands for 2023 not verified.",
-      "2023.mileage_rate": "Standard mileage rate is announced in a separate IRS Notice.",
+      "2023.retirement_limits.401k.super_catchup_60_63": "Not a research gap: the age 60-63 catch-up applies only to tax years beginning after 2024 (IRC 414(v)(2)(E)), so there is no 2023 value",
+      "2024.retirement_limits.401k.total_415c": "The 2024 section 415(c) limit is not stored; it has not been read from Notice 2023-75",
       "states.WA.capital_gains_excise.standard_deduction_2025": "WA capital gains excise standard deduction indexes annually; the 2025 figure was not verified (finding F13).",
       "states.CA.2026": "Taken from FTB Tax News October 2026 ('2026 Indexing'); FTB says the complete 2026 rates and exemption amounts appear on its website in late December. NOT in that article and therefore null: exemption_credit.phaseout_federal_agi_start (the Form 540 line 32 federal-AGI threshold; 2025 was 252,203) - calculations that need it raise UnverifiedConstantError. Carried forward from 2025 without a 2026 source: BHST 1% over $1M, renters' credit 60/120, supplemental withholding 10.23%/6.6%, estimated-tax rules, and every nonconformity flag. FTB reports the CA conformity date moved from 2015-01-01 to 2025-01-01 for taxable years beginning on or after 2025-01-01 (SB 711 / SB 1435); the flags were NOT re-reviewed against the new date, and the 2025 block still says 2015-01-01. Confirm against the late-December FTB publication and the 2026 Form 540 booklet.",
-      "fbar.penalties_by_assessment_date.2026": "31 CFR 1010.821 is adjusted annually no later than January 15. As of 2026-08-15 the current eCFR/LII text of the table still shows the January 17, 2025 column ($16,536 / $165,353) as the operative one for 31 U.S.C. 5321(a)(5); no separately verified 2026 column was located in a primary source. `fbar_penalty_maximum` therefore returns the 2025-01-17 figures and reports the assessment-date column it used. If a 2026 Federal Register adjustment exists, add it as a new key rather than editing the 2025 one — the columns are cumulative by assessment date, not replacements.",
-      "2027.mileage_rate": "The 2027 standard mileage rate is announced in a separate IRS Notice; none found as of 2026-11-06.",
       "states.CA.2027": "FTB 2027 rate schedules, standard deduction, exemption credits and renters' credit are not published (FTB issues the indexed amounts in the autumn of the tax year itself; the 2025 amounts appeared in the October 2025 Tax News), and ftb.ca.gov returns HTTP 403 to automated fetches, so none could be checked on 2026-11-06. Requesting CA 2027 must keep raising. Do not extrapolate from 2025. The only verified 2027 California figure is the EDD SDI withholding rate of 1.4% with no wage cap (see _sources.edd_sdi_2026_2027); it is deliberately not stored as a states.CA.2027 block because a partial block would turn the clean 'no CA data' error into missing-key failures. Add it as states.CA.2027.sdi together with the FTB figures when they exist. Checked in a real browser on 2026-11-06: FTB Tax News October 2026 covers 2026 indexing only; there is no 2027 article."
     },
     "rev_proc_2026_35_ty2027": {
@@ -117,9 +107,16 @@
         "2027.credits.eitc",
         "2027.section_179",
         "2027.educator_expense_limit",
-        "2027.student_loan_interest_phaseout"
+        "2027.student_loan_interest_phaseout",
+        "2027.fringe_benefits",
+        "2027.foreign_earned_income_exclusion",
+        "2027.gift_annual_exclusion",
+        "2027.gift_annual_exclusion_noncitizen_spouse",
+        "2027.estate_basic_exclusion",
+        "2027.adoption_credit",
+        "2027.kiddie_tax_base_amount"
       ],
-      "note": "Published 2026-11-05 (IR-2026-133, https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts, corroborates the headline figures). The fetched PDF still carries the placeholder '[Release Date, 2026]' in section 1. Sec .01 rate tables; .03 LTCG zero/15% ceilings (MFJ 102,100/633,600; MFS 51,050/316,800; HoH 68,350/598,400; other 51,050/563,200); .05 CTC 2,300 with 1,800 refundable; .06 EITC table + 12,600 investment limit; .11 AMT exemptions 144,700 / 93,000 / 72,350, 28% breakpoint 252,500 (126,250 MFS), phase-out starts 1,031,900 / 515,950 / 515,950; .13 educator expense 350; .15 standard deduction 33,200 / 24,925 / 16,600 / 16,600, aged-or-blind add-on 1,700 (2,100 unmarried); .26 sec 179 2,640,000 with phase-out above 4,230,000; .28 QBI thresholds 416,600 / 208,325 / 208,300, phase-in ranges end at 566,600 / 283,325 / 283,300 (widths 150,000 / 75,000 unchanged), minimum deduction 415 over 1,030 QBI; .31 student-loan interest phase-out 90,000-105,000 single, 180,000-210,000 joint. Unchanged statutory figures were carried forward from 2026, not re-derived: CTC other-dependent 500 and phase-out, EITC rates, OBBBA deductions, NIIT, Additional Medicare, supplemental withholding, mortgage and capital-loss limits."
+      "note": "Published 2026-11-05 (IR-2026-133, https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts, corroborates the headline figures). The fetched PDF still carries the placeholder '[Release Date, 2026]' in section 1. Sec .01 rate tables; .03 LTCG zero/15% ceilings (MFJ 102,100/633,600; MFS 51,050/316,800; HoH 68,350/598,400; other 51,050/563,200); .05 CTC 2,300 with 1,800 refundable; .06 EITC table + 12,600 investment limit; .11 AMT exemptions 144,700 / 93,000 / 72,350, 28% breakpoint 252,500 (126,250 MFS), phase-out starts 1,031,900 / 515,950 / 515,950; .13 educator expense 350; .15 standard deduction 33,200 / 24,925 / 16,600 / 16,600, aged-or-blind add-on 1,700 (2,100 unmarried); .26 sec 179 2,640,000 with phase-out above 4,230,000; .28 QBI thresholds 416,600 / 208,325 / 208,300, phase-in ranges end at 566,600 / 283,325 / 283,300 (widths 150,000 / 75,000 unchanged), minimum deduction 415 over 1,030 QBI; .31 student-loan interest phase-out 90,000-105,000 single, 180,000-210,000 joint. Unchanged statutory figures were carried forward from 2026, not re-derived: CTC other-dependent 500 and phase-out, EITC rates, OBBBA deductions, NIIT, Additional Medicare, supplemental withholding, mortgage and capital-loss limits. Re-read 2026-12-29 for the keys from fringe_benefits on: sec .02 kiddie tax base amount 1,400 (the sec 1(g)(4)(A)(ii)(I) amount, not the threshold: the tax applies to unearned income above twice it, 2,800); .04 adoption credit 18,250, refundable 5,280, phase-out 273,680-313,680; .16 health FSA 3,500, carryover 700; .18 transit and parking 350 a month each; .41 foreign earned income exclusion 137,300; .44 estate basic exclusion 15,480,000; .46 gift exclusion 20,000 (non-citizen spouse 201,000)."
     },
     "notice_2026_66_ty2027": {
       "url": "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
@@ -134,7 +131,7 @@
         "2027.qcd_split_interest_limit",
         "2027.credits.savers_credit"
       ],
-      "note": "Published 2026-11-12 (IR-2026-136). Read from the notice PDF itself. 402(g)/457(e)(15) 25,500; 414(v) catch-up 8,500, age 60-63 11,750, Roth catch-up wage threshold 155,000 (the 2026 wage figure that governs 2027 catch-ups); 415(c) 75,000; 415(b) 300,000; 401(a)(17) 375,000; HCE 170,000; key employee 245,000; SIMPLE 17,500 / 19,100, catch-ups 4,000 / 3,850 / 5,250 (unchanged); IRA limit 7,500 and catch-up 1,100 (unchanged). IRA deduction phase-out: single/HoH 83,000-93,000, MFJ 133,000-153,000, non-active spouse of an active participant 250,000-260,000, MFS 0-10,000 (not indexed). Roth: single/HoH 158,000-173,000, MFJ 250,000-260,000, MFS 0-10,000. QCD 114,000, split-interest one-time election 57,000. Saver's Credit AGI limits: MFJ 50,000/54,000/83,000, HoH 37,500/40,500/62,250, other 25,000/27,000/41,500 (HoH is not stored: the checker keys on mfj/single only). Footnote 2: from tax years after 2026 the Saver's Match (sec 6433) replaces the sec 25B credit for retirement contributions; the credit survives only for ABLE (sec 529A) contributions, so the bands matter only for ABLE contributions. qcd_split_interest_limit, simple and the extra 401k keys (roth_catchup_wage_threshold, defined_benefit_415b, compensation_limit_401a17, highly_compensated_threshold, key_employee_threshold) are new keys with no prior-year counterpart."
+      "note": "Published 2026-11-12 (IR-2026-136). Read from the notice PDF itself. 402(g)/457(e)(15) 25,500; 414(v) catch-up 8,500, age 60-63 11,750, Roth catch-up wage threshold 155,000 (the 2026 wage figure that governs 2027 catch-ups); 415(c) 75,000; 415(b) 300,000; 401(a)(17) 375,000; HCE 170,000; key employee 245,000; SIMPLE 17,500 / 19,100, catch-ups 4,000 / 3,850 / 5,250 (unchanged); IRA limit 7,500 and catch-up 1,100 (unchanged). IRA deduction phase-out: single/HoH 83,000-93,000, MFJ 133,000-153,000, non-active spouse of an active participant 250,000-260,000, MFS 0-10,000 (not indexed). Roth: single/HoH 158,000-173,000, MFJ 250,000-260,000, MFS 0-10,000. QCD 114,000, split-interest one-time election 57,000. Saver's Credit AGI limits: MFJ 50,000/54,000/83,000, HoH 37,500/40,500/62,250, other 25,000/27,000/41,500 (HoH is not stored: the checker keys on mfj/single only). Footnote 2: from tax years after 2026 the Saver's Match (sec 6433) replaces the sec 25B credit for retirement contributions; the credit survives only for ABLE (sec 529A) contributions, so the bands matter only for ABLE contributions. qcd_split_interest_limit, simple and the extra 401k keys (roth_catchup_wage_threshold, defined_benefit_415b, compensation_limit_401a17, highly_compensated_threshold, key_employee_threshold) are stored for 2026 and 2027 only."
     },
     "rev_proc_2026_24_ty2027_hsa": {
       "url": "https://www.irs.gov/pub/irs-drop/rp-26-24.pdf",
@@ -201,6 +198,16 @@
       "quote": "Maximum penalty amounts or range of minimum and maximum penalty amounts for penalties assessed on or after January 17, 2025",
       "note": "31 U.S.C. 5321(a)(5)(B)(i) Foreign Financial Agency Transaction — Non-Willful Violation: adjusted maximum $16,536. 31 U.S.C. 5321(a)(5)(C)(i)(I) Willful Violation: adjusted maximum $165,353 (the willful penalty is the GREATER of that figure or 50% of the account balance at the time of the violation, per 31 U.S.C. 5321(a)(5)(D)(ii)). The statutory bases are $10,000 and $100,000; the table figures are those bases inflation-adjusted under the Federal Civil Penalties Inflation Adjustment Act. Keyed by ASSESSMENT date, not tax year. Bittner v. United States, 598 U.S. 85 (2023) fixed the non-willful penalty as per report, not per account (fbar.penalty_unit)."
     },
+    "omb_m_26_11_penalties": {
+      "url": "https://www.fec.gov/resources/cms-content/documents/OMB-Memo-Cancellation-of-Penalty-Inflation-Adjustments-for-2026.pdf",
+      "title": "OMB Memorandum M-26-11, Cancellation of Penalty Inflation Adjustments for 2026",
+      "retrieved": "2026-12-29",
+      "backs": [
+        "fbar.penalties_by_assessment_date.2025-01-17"
+      ],
+      "quote": "there will be no updated cost-of-living adjustment multiplier for 2026 and agencies will continue using the 2025 civil monetary penalty levels as applicable",
+      "note": "Dated April 17, 2026. BLS could not produce the October 2025 CPI-U because of the government shutdown. There is therefore no 2026 column to add: the January 17, 2025 maximums stay in force. Read from the copy hosted by the FEC. When a 2027 adjustment is published, add it as a new assessment-date key."
+    },
     "irs_fbar_requirements": {
       "url": "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar",
       "title": "IRS — Report of Foreign Bank and Financial Accounts (FBAR)",
@@ -258,9 +265,16 @@
         "2026.credits.eitc",
         "2025.section_179",
         "2026.section_179",
-        "2026.student_loan_interest_phaseout"
+        "2026.student_loan_interest_phaseout",
+        "2026.fringe_benefits",
+        "2026.foreign_earned_income_exclusion",
+        "2026.gift_annual_exclusion",
+        "2026.gift_annual_exclusion_noncitizen_spouse",
+        "2026.estate_basic_exclusion",
+        "2026.adoption_credit",
+        "2026.kiddie_tax_base_amount"
       ],
-      "note": "sec .03 LTCG; sec .05 CTC 2,200/1,700; sec .06 EITC + 12,200 investment limit; sec .10 AMT exemptions 140,200 MFJ / 90,100 single / 70,100 MFS, 28% bracket at 244,500 (122,250 MFS); OBBBA phaseout reset to 1,000,000 MFJ / 500,000 other (see obbba_amt_2026); sec .14 standard deduction 32,200/24,150/16,100 and aged-or-blind 1,650 (2,050 if unmarried and not a surviving spouse); sec .26 QBI thresholds 403,500 MFJ / 201,775 MFS / 201,750 all-other (single/HoH), phase-in 553,500 / 276,775 / 276,750 \u2014 OBBBA \u00a770105 widened the ranges to 150,000 MFJ / 75,000 other; sec .12 \u00a7199A(i) $400 minimum deduction + $1,000 active-QBI floor (OBBBA \u00a770105), effective TY beginning after 12/31/2025. sec .29 Interest on Education Loans (\u00a7 221): phaseout begins at MAGI $85,000 ($175,000 MFJ) and is fully phased out at $100,000 ($205,000 MFJ); the single/HoH/QSS band is unchanged from 2025 while the MFJ band rose $5,000; MFS ineligible under \u00a7 221(e)(2)."
+      "note": "sec .03 LTCG; sec .05 CTC 2,200/1,700; sec .06 EITC + 12,200 investment limit; sec .10 AMT exemptions 140,200 MFJ / 90,100 single / 70,100 MFS, 28% bracket at 244,500 (122,250 MFS); OBBBA phaseout reset to 1,000,000 MFJ / 500,000 other (see obbba_amt_2026); sec .14 standard deduction 32,200/24,150/16,100 and aged-or-blind 1,650 (2,050 if unmarried and not a surviving spouse); sec .26 QBI thresholds 403,500 MFJ / 201,775 MFS / 201,750 all-other (single/HoH), phase-in 553,500 / 276,775 / 276,750 \u2014 OBBBA \u00a770105 widened the ranges to 150,000 MFJ / 75,000 other; sec .12 \u00a7199A(i) $400 minimum deduction + $1,000 active-QBI floor (OBBBA \u00a770105), effective TY beginning after 12/31/2025. sec .29 Interest on Education Loans (\u00a7 221): phaseout begins at MAGI $85,000 ($175,000 MFJ) and is fully phased out at $100,000 ($205,000 MFJ); the single/HoH/QSS band is unchanged from 2025 while the MFJ band rose $5,000; MFS ineligible under \u00a7 221(e)(2). Re-read 2026-12-29 for the keys from fringe_benefits on: sec 4.02 kiddie tax base amount 1,350 (the sec 1(g)(4)(A)(ii)(I) amount, not the threshold: the tax applies to unearned income above twice it, 2,700); 4.04 adoption credit 17,670, refundable 5,120, phase-out 265,080-305,080; 4.15 health FSA 3,400, carryover 680; 4.16 transit and parking 340 a month each; 4.39 foreign earned income exclusion 132,900; 4.42 gift exclusion 19,000 (non-citizen spouse 194,000). The estate basic exclusion of 15,000,000 is the OBBBA sec 70106 amount, restated in this Rev. Proc.'s summary of OBBBA changes."
     },
     "rev_proc_2022_38_ty2023": {
       "url": "https://www.irs.gov/pub/irs-drop/rp-22-38.pdf",
@@ -608,7 +622,7 @@
       "title": "Notice 2023-03, 2023 Standard Mileage Rates",
       "retrieved": "2026-07-30",
       "backs": [
-        "2023.mileage_rate"
+        "2023.mileage_rates"
       ],
       "note": "Business standard mileage rate 65.5 cents/mile for 2023."
     },
@@ -624,9 +638,11 @@
         "2025.retirement_limits.401k.total_415c",
         "2026.ira.roth_magi_phaseout",
         "2026.ira.deduction_magi_phaseout_active",
-        "2026.qcd_limit"
+        "2026.qcd_limit",
+        "2026.retirement_limits.simple",
+        "2026.qcd_split_interest_limit"
       ],
-      "note": "401(k)/403(b)/457/TSP elective deferral limit $24,500 (was $23,500); catch-up (50+) $8,000 (was $7,500); age-60-63 SECURE 2.0 super catch-up REMAINS $11,250 for 2026 (verified directly against statutory text: 'remains $11,250' -- confirms the same figure applies to 2025 and 2026); \u00a7415(c) DC limit $72,000 (was $70,000, confirming the 2025 figure via the same source series, Notice 2024-80). IRA limit $7,500, IRA catch-up $1,100. Saver's Credit MFJ bands 48,500/52,500/80,500; all-other bands 24,250/26,250/40,250."
+      "note": "401(k)/403(b)/457/TSP elective deferral limit $24,500 (was $23,500); catch-up (50+) $8,000 (was $7,500); age-60-63 SECURE 2.0 super catch-up REMAINS $11,250 for 2026 (verified directly against statutory text: 'remains $11,250' -- confirms the same figure applies to 2025 and 2026); \u00a7415(c) DC limit $72,000 (was $70,000, confirming the 2025 figure via the same source series, Notice 2024-80). IRA limit $7,500, IRA catch-up $1,100. Saver's Credit MFJ bands 48,500/52,500/80,500; all-other bands 24,250/26,250/40,250. Re-read 2026-12-29: Roth catch-up wage threshold 150,000; 415(b) 290,000; 401(a)(17) 360,000; HCE 160,000; key employee 235,000; SIMPLE 17,000 / 18,100, catch-ups 4,000 / 3,850 / 5,250; split-interest QCD 55,000."
     },
     "notice_2024_80_ty2025_super_catchup": {
       "url": "https://www.irs.gov/pub/irs-drop/n-24-80.pdf",
@@ -677,9 +693,30 @@
       "title": "Notice 2026-10, 2026 Standard Mileage Rates",
       "retrieved": "2026-07-30",
       "backs": [
-        "2026.mileage_rate"
+        "2026.mileage_rates[0]"
       ],
-      "note": "Business standard mileage rate 72.5 cents/mile for all of 2026 (flat for the year -- a secondary-source summary claimed a mid-year revision to 76 cents effective 2026-07-01 citing 'Announcement 2026-11'; the primary notice text contains no such revision, so that claim was NOT used)."
+      "note": "Business rate 72.5 cents/mile. Announcement 2026-11 raised the rates from 2026-07-01, so these apply to January-June only. This entry used to reject that change because the notice itself does not mention it; that was wrong. See irs_standard_mileage_rates."
+    },
+    "irs_standard_mileage_rates": {
+      "url": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+      "title": "IRS standard mileage rates",
+      "retrieved": "2026-12-29",
+      "backs": [
+        "2023.mileage_rates",
+        "2024.mileage_rates",
+        "2025.mileage_rates",
+        "2026.mileage_rates"
+      ],
+      "note": "Cents per mile, business / medical and moving / charity: 2023 65.5/22/14; 2024 67/21/14; 2025 70/21/14; 2026 January-June 72.5/20.5/14, July-December 76/23.5/14. Use the rate in force on the date of each trip. Moving applies only to taxpayers covered by sec 217(g)."
+    },
+    "notice_2027_02_mileage": {
+      "url": "https://www.irs.gov/pub/irs-drop/n-27-02.pdf",
+      "title": "Notice 2027-2, 2027 Standard Mileage Rates",
+      "retrieved": "2026-12-29",
+      "backs": [
+        "2027.mileage_rates"
+      ],
+      "note": "Business 76.5, medical and moving 22.5, charity 14 cents per mile. Section 4: the part of the business rate treated as depreciation is 35 cents for 2026 and 36 cents for 2027 (not stored). Section 8 supersedes Notice 2026-10 and Announcement 2026-11."
     },
     "ssa_2026_wage_base": {
       "url": "https://www.ssa.gov/news/en/press/releases/2025-10-24.html",
@@ -1101,7 +1138,15 @@
       "supplemental_rate_over_1m": 0.37,
       "supplemental_over_1m_threshold": 1000000
     },
-    "mileage_rate": 0.655,
+    "mileage_rates": [
+      {
+        "from": "2023-01-01",
+        "to": "2023-12-31",
+        "business": 0.655,
+        "medical_moving": 0.22,
+        "charity": 0.14
+      }
+    ],
     "home_office_simplified_rate": 5.0,
     "home_office_max_sqft": 300,
     "retirement_limits": {
@@ -1637,7 +1682,15 @@
       "supplemental_rate_over_1m": 0.37,
       "supplemental_over_1m_threshold": 1000000
     },
-    "mileage_rate": 0.67,
+    "mileage_rates": [
+      {
+        "from": "2024-01-01",
+        "to": "2024-12-31",
+        "business": 0.67,
+        "medical_moving": 0.21,
+        "charity": 0.14
+      }
+    ],
     "home_office_simplified_rate": 5.0,
     "home_office_max_sqft": 300,
     "retirement_limits": {
@@ -2176,7 +2229,15 @@
       "supplemental_rate_over_1m": 0.37,
       "supplemental_over_1m_threshold": 1000000
     },
-    "mileage_rate": 0.7,
+    "mileage_rates": [
+      {
+        "from": "2025-01-01",
+        "to": "2025-12-31",
+        "business": 0.7,
+        "medical_moving": 0.21,
+        "charity": 0.14
+      }
+    ],
     "home_office_simplified_rate": 5.0,
     "home_office_max_sqft": 300,
     "retirement_limits": {
@@ -2770,7 +2831,22 @@
       "supplemental_rate_over_1m": 0.37,
       "supplemental_over_1m_threshold": 1000000
     },
-    "mileage_rate": 0.725,
+    "mileage_rates": [
+      {
+        "from": "2026-01-01",
+        "to": "2026-06-30",
+        "business": 0.725,
+        "medical_moving": 0.205,
+        "charity": 0.14
+      },
+      {
+        "from": "2026-07-01",
+        "to": "2026-12-31",
+        "business": 0.76,
+        "medical_moving": 0.235,
+        "charity": 0.14
+      }
+    ],
     "home_office_simplified_rate": 5.0,
     "home_office_max_sqft": 300,
     "retirement_limits": {
@@ -2787,7 +2863,19 @@
         "limit": 24500,
         "catchup_50_plus": 8000,
         "super_catchup_60_63": 11250,
-        "total_415c": 72000
+        "total_415c": 72000,
+        "roth_catchup_wage_threshold": 150000,
+        "defined_benefit_415b": 290000,
+        "compensation_limit_401a17": 360000,
+        "highly_compensated_threshold": 160000,
+        "key_employee_threshold": 235000
+      },
+      "simple": {
+        "limit": 17000,
+        "limit_applicable_plans": 18100,
+        "catchup_50_plus": 4000,
+        "catchup_50_plus_applicable_plans": 3850,
+        "super_catchup_60_63": 5250
       }
     },
     "ctc": {
@@ -2984,6 +3072,24 @@
       }
     },
     "qcd_limit": 111000,
+    "qcd_split_interest_limit": 55000,
+    "fringe_benefits": {
+      "health_fsa_limit": 3400,
+      "health_fsa_carryover": 680,
+      "transit_monthly": 340,
+      "parking_monthly": 340
+    },
+    "foreign_earned_income_exclusion": 132900,
+    "gift_annual_exclusion": 19000,
+    "gift_annual_exclusion_noncitizen_spouse": 194000,
+    "estate_basic_exclusion": 15000000,
+    "adoption_credit": {
+      "max_credit": 17670,
+      "refundable_max": 5120,
+      "phaseout_start": 265080,
+      "phaseout_end": 305080
+    },
+    "kiddie_tax_base_amount": 1350,
     "section_179": {
       "limit": 2560000,
       "phaseout_start": 4090000
@@ -3337,7 +3443,15 @@
       "supplemental_rate_over_1m": 0.37,
       "supplemental_over_1m_threshold": 1000000
     },
-    "mileage_rate": null,
+    "mileage_rates": [
+      {
+        "from": "2027-01-01",
+        "to": "2027-12-31",
+        "business": 0.765,
+        "medical_moving": 0.225,
+        "charity": 0.14
+      }
+    ],
     "home_office_simplified_rate": 5.0,
     "home_office_max_sqft": 300,
     "retirement_limits": {
@@ -3537,8 +3651,8 @@
       },
       "deduction_magi_phaseout_active": {
         "single": {
-          "start": 158000,
-          "end": 173000
+          "start": 83000,
+          "end": 93000
         },
         "head_of_household": {
           "start": 83000,
@@ -3564,6 +3678,23 @@
     },
     "qcd_limit": 114000,
     "qcd_split_interest_limit": 57000,
+    "fringe_benefits": {
+      "health_fsa_limit": 3500,
+      "health_fsa_carryover": 700,
+      "transit_monthly": 350,
+      "parking_monthly": 350
+    },
+    "foreign_earned_income_exclusion": 137300,
+    "gift_annual_exclusion": 20000,
+    "gift_annual_exclusion_noncitizen_spouse": 201000,
+    "estate_basic_exclusion": 15480000,
+    "adoption_credit": {
+      "max_credit": 18250,
+      "refundable_max": 5280,
+      "phaseout_start": 273680,
+      "phaseout_end": 313680
+    },
+    "kiddie_tax_base_amount": 1400,
     "section_179": {
       "limit": 2640000,
       "phaseout_start": 4230000
